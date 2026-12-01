@@ -9,6 +9,7 @@ export interface PostMeta {
   title: string;
   date: string;
   description: string;
+  heroImage?: string;
 }
 
 export interface Post extends PostMeta {
@@ -30,6 +31,7 @@ export function getAllPosts(): PostMeta[] {
         title: data.title ?? slug,
         date: data.date ?? "",
         description: data.description ?? "",
+        heroImage: data.heroImage,
       };
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -50,6 +52,7 @@ export function getPost(slug: string): Post | null {
     title: data.title ?? slug,
     date: data.date ?? "",
     description: data.description ?? "",
+    heroImage: data.heroImage,
     content,
   };
 }

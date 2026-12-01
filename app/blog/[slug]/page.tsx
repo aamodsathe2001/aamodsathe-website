@@ -2,8 +2,12 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getAllPosts, getPost } from "@/lib/blog";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import GiscusComments from "@/components/GiscusComments";
+import YouTubeEmbed from "@/components/YouTubeEmbed";
+
+const mdxComponents = { YouTubeEmbed };
 
 export async function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -17,7 +21,16 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  return { title: post.title, description: post.description };
+  return {
+    title: post.title,
+    description: post.description,
+    openGraph: post.heroImage
+      ? { images: [{ url: post.heroImage }] }
+      : undefined,
+    twitter: post.heroImage
+      ? { images: [post.heroImage] }
+      : undefined,
+  };
 }
 
 export default async function BlogPostPage({
@@ -47,7 +60,9 @@ export default async function BlogPostPage({
       name: "Aamod Sathe",
       url: "https://aamodsathe.com",
     },
-    image: "https://aamodsathe.com/aamod-sathe.jpeg",
+    image: post.heroImage
+      ? `https://aamodsathe.com${post.heroImage}`
+      : "https://aamodsathe.com/aamod-sathe.jpeg",
     mainEntityOfPage: { "@type": "WebPage", "@id": `https://aamodsathe.com/blog/${slug}` },
   };
 
@@ -86,8 +101,21 @@ export default async function BlogPostPage({
           )}
         </header>
 
+        {post.heroImage && (
+          <div className="mb-10 rounded-xl overflow-hidden border border-border">
+            <Image
+              src={post.heroImage}
+              alt={post.title}
+              width={1200}
+              height={630}
+              className="w-full object-cover"
+              priority
+            />
+          </div>
+        )}
+
         <div className="prose-custom">
-          <MDXRemote source={post.content} />
+          <MDXRemote source={post.content} components={mdxComponents} />
         </div>
 
         <div className="mt-16 pt-10 border-t border-border">
